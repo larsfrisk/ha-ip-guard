@@ -11,8 +11,11 @@ en gång om dagen skickar dem till mobilen: **Spärra**, **Ignorera** eller **Li
 
 Ändra senare via **Konfigurera** på integrationen.
 
+## Statussida
+**IP Guard** i sidomenyn (endast administratörer).
+
 ## Tjänster
-`ip_guard.report`, `ip_guard.ban`, `ip_guard.ignore`, `ip_guard.trust`
+`ip_guard.report`, `ip_guard.ban`, `ip_guard.ignore`, `ip_guard.trust`, `ip_guard.forget`
 
 ## Begränsningar
 - Otestad i en riktig Home Assistant.

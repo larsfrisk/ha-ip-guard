@@ -8,4 +8,6 @@ ignore:
   fields: *ip
 trust:
   fields: *ip
+forget:
+  fields: *ip
 report: {}

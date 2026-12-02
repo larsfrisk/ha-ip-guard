@@ -4,12 +4,15 @@
   "codeowners": [],
   "config_flow": true,
   "dependencies": [
-    "http"
+    "frontend",
+    "http",
+    "panel_custom",
+    "websocket_api"
   ],
   "documentation": "https://github.com/larsfrisk/ha-ip-guard",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/larsfrisk/ha-ip-guard/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

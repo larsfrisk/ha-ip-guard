@@ -17,6 +17,8 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .panel import async_add_panel, async_setup_panel, remove_panel
+
 DOMAIN = "ip_guard"
 _LOGGER = logging.getLogger(__name__)
 BAN_LOGGER = "homeassistant.components.http.ban"
@@ -40,6 +42,11 @@ class _Capture(logging.Handler):
         match = PATTERN.search(record.getMessage())
         if match:
             self.hass.loop.call_soon_threadsafe(self.record_attempt, *match.groups())
+
+
+async def async_setup(hass: HomeAssistant, config) -> bool:
+    await async_setup_panel(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -133,6 +140,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             if manager is None:
                 raise HomeAssistantError("ip_ban_enabled är avstängt")
             await manager.async_add_ban(addr)
+        elif action == "forget":
+            for name in ("ignored", "trusted"):
+                if key in data[name]:
+                    data[name].remove(key)
         else:
             target = data["trusted" if action == "trust" else "ignored"]
             if key not in target:
@@ -150,7 +161,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     async def handle_service(call: ServiceCall):
         await decide(call.service, call.data["ip"])
 
-    for name in ("ban", "ignore", "trust"):
+    for name in ("ban", "ignore", "trust", "forget"):
         hass.services.async_register(
             DOMAIN, name, handle_service, vol.Schema({vol.Required("ip"): cv.string})
         )
@@ -171,6 +182,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     hass.data[DOMAIN] = (store, data)
+    await async_add_panel(hass)
     return True
 
 
@@ -179,7 +191,8 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    for name in ("ban", "ignore", "trust", "report"):
+    remove_panel(hass)
+    for name in ("ban", "ignore", "trust", "forget", "report"):
         hass.services.async_remove(DOMAIN, name)
     # Flush now so a reload does not read stale data.
     store, data = hass.data.pop(DOMAIN)
