@@ -1,0 +1,11 @@
+ban:
+  fields: &ip
+    ip:
+      required: true
+      selector:
+        text:
+ignore:
+  fields: *ip
+trust:
+  fields: *ip
+report: {}
