@@ -6,8 +6,10 @@ en gång om dagen skickar dem till mobilen: **Spärra**, **Ignorera** eller **Li
 ## Installation
 1. HACS → ⋮ → Custom repositories → lägg till detta repo som *Integration*.
 2. Installera IP Guard.
-3. Lägg in blocket från `configuration_exempel.yaml` i `configuration.yaml`.
-4. Starta om Home Assistant.
+3. Starta om Home Assistant.
+4. Inställningar → Enheter och tjänster → Lägg till integration → **IP Guard**.
+
+Ändra senare via **Konfigurera** på integrationen.
 
 ## Tjänster
 `ip_guard.report`, `ip_guard.ban`, `ip_guard.ignore`, `ip_guard.trust`

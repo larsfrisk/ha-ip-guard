@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IP Guard",
+        "description": "Daglig genomgång av misstänkta IP-adresser.",
+        "data": {
+          "notify_service": "Telefon som får notiser",
+          "time": "Tid för daglig rapport",
+          "trusted_networks": "Betrodda nätverk (CIDR)"
+        }
+      }
+    },
+    "error": {
+      "invalid_network": "Ogiltigt nätverk, skriv t.ex. 203.0.113.0/24",
+      "no_notify": "Hittar ingen notistjänst för mobilappen"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "IP Guard",
+        "description": "Daglig genomgång av misstänkta IP-adresser.",
+        "data": {
+          "notify_service": "Telefon som får notiser",
+          "time": "Tid för daglig rapport",
+          "trusted_networks": "Betrodda nätverk (CIDR)"
+        }
+      }
+    },
+    "error": {
+      "invalid_network": "Ogiltigt nätverk, skriv t.ex. 203.0.113.0/24",
+      "no_notify": "Hittar ingen notistjänst för mobilappen"
+    }
+  }
+}

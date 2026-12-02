@@ -1,11 +1,15 @@
 {
   "domain": "ip_guard",
   "name": "IP Guard",
-  "version": "0.1.0",
-  "dependencies": ["http"],
   "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
   "documentation": "https://github.com/larsfrisk/ha-ip-guard",
-  "issue_tracker": "https://github.com/larsfrisk/ha-ip-guard/issues",
   "iot_class": "calculated",
-  "requirements": []
+  "issue_tracker": "https://github.com/larsfrisk/ha-ip-guard/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.2.0"
 }

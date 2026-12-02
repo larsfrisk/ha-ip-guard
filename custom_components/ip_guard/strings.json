@@ -1,0 +1,36 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IP Guard",
+        "description": "Daily review of suspicious IP addresses.",
+        "data": {
+          "notify_service": "Phone to notify",
+          "time": "Time of daily report",
+          "trusted_networks": "Trusted networks (CIDR)"
+        }
+      }
+    },
+    "error": {
+      "invalid_network": "Invalid network, use e.g. 203.0.113.0/24",
+      "no_notify": "No mobile app notify service found"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "IP Guard",
+        "description": "Daily review of suspicious IP addresses.",
+        "data": {
+          "notify_service": "Phone to notify",
+          "time": "Time of daily report",
+          "trusted_networks": "Trusted networks (CIDR)"
+        }
+      }
+    },
+    "error": {
+      "invalid_network": "Invalid network, use e.g. 203.0.113.0/24",
+      "no_notify": "No mobile app notify service found"
+    }
+  }
+}

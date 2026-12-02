@@ -1,5 +1,0 @@
-ip_guard:
-  notify_service: notify.mobile_app_DIN_TELEFON
-  time: "18:00:00"
-  trusted_networks:
-    - 203.0.113.0/24   # exempel: byt till nät du litar på

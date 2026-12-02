@@ -9,6 +9,7 @@ from ipaddress import ip_address, ip_network
 import voluptuous as vol
 
 from homeassistant.components.http.ban import KEY_BAN_MANAGER
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
@@ -26,18 +27,7 @@ PATTERN = re.compile(
 MAX_PENDING = 200
 MAX_NOTIFY = 5
 
-CONFIG_SCHEMA = vol.Schema(
-    {
-        DOMAIN: vol.Schema(
-            {
-                vol.Required("notify_service"): cv.string,
-                vol.Optional("time", default="18:00:00"): cv.time,
-                vol.Optional("trusted_networks", default=[]): [cv.string],
-            }
-        )
-    },
-    extra=vol.ALLOW_EXTRA,
-)
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 class _Capture(logging.Handler):
@@ -52,12 +42,12 @@ class _Capture(logging.Handler):
             self.hass.loop.call_soon_threadsafe(self.record_attempt, *match.groups())
 
 
-async def async_setup(hass: HomeAssistant, config) -> bool:
-    conf = config[DOMAIN]
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    conf = {**entry.data, **entry.options}
     notify = conf["notify_service"].removeprefix("notify.")
     store = Store(hass, 1, DOMAIN)
     data = await store.async_load() or {"pending": {}, "ignored": [], "trusted": []}
-    networks = [ip_network(n, strict=False) for n in conf["trusted_networks"]]
+    networks = [ip_network(n, strict=False) for n in conf.get("trusted_networks", [])]
 
     def save():
         store.async_delay_save(lambda: data, 5)
@@ -166,8 +156,32 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
         )
     hass.services.async_register(DOMAIN, "report", report)
 
-    logging.getLogger(BAN_LOGGER).addHandler(_Capture(hass, record_attempt))
-    hass.bus.async_listen("mobile_app_notification_action", on_action)
-    at = conf["time"]
-    async_track_time_change(hass, report, hour=at.hour, minute=at.minute, second=at.second)
+    capture = _Capture(hass, record_attempt)
+    logger = logging.getLogger(BAN_LOGGER)
+    logger.addHandler(capture)
+    entry.async_on_unload(lambda: logger.removeHandler(capture))
+    entry.async_on_unload(
+        hass.bus.async_listen("mobile_app_notification_action", on_action)
+    )
+    at = cv.time(conf["time"])
+    entry.async_on_unload(
+        async_track_time_change(
+            hass, report, hour=at.hour, minute=at.minute, second=at.second
+        )
+    )
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    hass.data[DOMAIN] = (store, data)
+    return True
+
+
+async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    for name in ("ban", "ignore", "trust", "report"):
+        hass.services.async_remove(DOMAIN, name)
+    # Flush now so a reload does not read stale data.
+    store, data = hass.data.pop(DOMAIN)
+    await store.async_save(data)
     return True
