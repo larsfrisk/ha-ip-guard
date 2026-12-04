@@ -7,7 +7,8 @@
         "data": {
           "notify_service": "Telefon som får notiser",
           "time": "Tid för daglig rapport",
-          "trusted_networks": "Betrodda nätverk (CIDR)"
+          "trusted_networks": "Betrodda nätverk (CIDR)",
+          "instant": "Skicka notis direkt"
         }
       }
     },
@@ -24,7 +25,8 @@
         "data": {
           "notify_service": "Telefon som får notiser",
           "time": "Tid för daglig rapport",
-          "trusted_networks": "Betrodda nätverk (CIDR)"
+          "trusted_networks": "Betrodda nätverk (CIDR)",
+          "instant": "Skicka notis direkt"
         }
       }
     },

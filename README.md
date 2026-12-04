@@ -11,6 +11,9 @@ en gång om dagen skickar dem till mobilen: **Spärra**, **Ignorera** eller **Li
 
 Ändra senare via **Konfigurera** på integrationen.
 
+## Notiser
+Ny adress ger en notis direkt (högst 5 per timme, kan stängas av). Dessutom en daglig rapport.
+
 ## Statussida
 **IP Guard** i sidomenyn (endast administratörer).
 

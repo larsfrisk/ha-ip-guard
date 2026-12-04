@@ -25,6 +25,8 @@ def _schema(hass, current):
             ): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=services, custom_value=True)
             ),
+            vol.Required("instant", default=current.get("instant", True)):
+                selector.BooleanSelector(),
             vol.Required("time", default=current.get("time", "18:00:00")):
                 selector.TimeSelector(),
             vol.Optional(

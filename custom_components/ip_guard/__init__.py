@@ -5,6 +5,7 @@ import logging
 import re
 import socket
 from ipaddress import ip_address, ip_network
+from time import monotonic
 
 import voluptuous as vol
 
@@ -28,6 +29,7 @@ PATTERN = re.compile(
 )
 MAX_PENDING = 200
 MAX_NOTIFY = 5
+MAX_INSTANT_PER_HOUR = 5
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -68,6 +70,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             or any(addr in net for net in networks)
         )
 
+    sent: list[float] = []
+
     @callback
     def record_attempt(host, ip, url):
         try:
@@ -78,6 +82,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if is_safe(addr) or key in data["ignored"]:
             return
         pending = data["pending"]
+        is_new = key not in pending
         if key not in pending and len(pending) >= MAX_PENDING:
             pending.pop(next(iter(pending)))
         item = pending.setdefault(key, {"count": 0, "paths": [], "host": host})
@@ -88,44 +93,54 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if path and path not in item["paths"] and len(item["paths"]) < 5:
             item["paths"].append(path)
         save()
+        if is_new and conf.get("instant", True):
+            now = monotonic()
+            sent[:] = [t for t in sent if now - t < 3600]
+            # Above the limit the address just waits for the daily report.
+            if len(sent) < MAX_INSTANT_PER_HOUR:
+                sent.append(now)
+                entry.async_create_task(hass, notify_ip(key, item))
 
     async def report(_=None):
         top = sorted(data["pending"].items(), key=lambda kv: -kv[1]["count"])
         for ip, item in top[:MAX_NOTIFY]:
-            host = item["host"]
-            if host == ip:
-                try:
-                    host = (await hass.async_add_executor_job(socket.gethostbyaddr, ip))[0]
-                except OSError:
-                    host = "okänt namn"
-            await hass.services.async_call(
-                "notify",
-                notify,
-                {
-                    "title": f"Misstänkt IP: {ip}",
-                    "message": (
-                        f"{host}\n{item['count']} försök, senast {item['last']}\n"
-                        + ", ".join(item["paths"])
-                    ),
-                    "data": {
-                        "tag": f"ip_guard_{ip}",
-                        "actions": [
-                            {
-                                "action": f"IPG|ban|{ip}",
-                                "title": "Spärra",
-                                "destructive": True,
-                                "authenticationRequired": True,
-                            },
-                            {"action": f"IPG|ignore|{ip}", "title": "Ignorera"},
-                            {
-                                "action": f"IPG|trust|{ip}",
-                                "title": "Lita på",
-                                "authenticationRequired": True,
-                            },
-                        ],
-                    },
+            await notify_ip(ip, item)
+
+    async def notify_ip(ip, item):
+        host = item["host"]
+        if host == ip:
+            try:
+                host = (await hass.async_add_executor_job(socket.gethostbyaddr, ip))[0]
+            except OSError:
+                host = "okänt namn"
+        await hass.services.async_call(
+            "notify",
+            notify,
+            {
+                "title": f"Misstänkt IP: {ip}",
+                "message": (
+                    f"{host}\n{item['count']} försök, senast {item['last']}\n"
+                    + ", ".join(item["paths"])
+                ),
+                "data": {
+                    "tag": f"ip_guard_{ip}",
+                    "actions": [
+                        {
+                            "action": f"IPG|ban|{ip}",
+                            "title": "Spärra",
+                            "destructive": True,
+                            "authenticationRequired": True,
+                        },
+                        {"action": f"IPG|ignore|{ip}", "title": "Ignorera"},
+                        {
+                            "action": f"IPG|trust|{ip}",
+                            "title": "Lita på",
+                            "authenticationRequired": True,
+                        },
+                    ],
                 },
-            )
+            },
+        )
 
     async def decide(action: str, ip: str):
         try:

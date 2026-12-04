@@ -7,7 +7,8 @@
         "data": {
           "notify_service": "Phone to notify",
           "time": "Time of daily report",
-          "trusted_networks": "Trusted networks (CIDR)"
+          "trusted_networks": "Trusted networks (CIDR)",
+          "instant": "Notify immediately"
         }
       }
     },
@@ -24,7 +25,8 @@
         "data": {
           "notify_service": "Phone to notify",
           "time": "Time of daily report",
-          "trusted_networks": "Trusted networks (CIDR)"
+          "trusted_networks": "Trusted networks (CIDR)",
+          "instant": "Notify immediately"
         }
       }
     },
